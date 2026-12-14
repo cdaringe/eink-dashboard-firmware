@@ -11,7 +11,7 @@ RTC_DATA_ATTR int current_dashboard_index = 0;
 int get_estimated_remaining_battery_percentage(double voltage)
 {
   // Define the minimum and maximum voltage levels
-  const double min_voltage = 3.0; // Voltage at 0% battery
+  const double min_voltage = 3.72; // Observed empty at 60% on the old 3.0–4.2 V scale
   const double max_voltage = 4.2; // Voltage at 100% battery
 
   // Ensure the voltage is within the expected range
@@ -24,10 +24,8 @@ int get_estimated_remaining_battery_percentage(double voltage)
     return 100;
   }
 
-  // Calculate the battery percentage
-  int percentage = (int)((voltage - min_voltage) / (max_voltage - min_voltage) * 100);
-
-  return percentage;
+  // Round to the nearest whole percent.
+  return static_cast<int>((voltage - min_voltage) / (max_voltage - min_voltage) * 100 + 0.5);
 }
 
 void write_dashboard_uri_string(Inkplate &display, const char* dashboard_uri, char* uri512buff)
