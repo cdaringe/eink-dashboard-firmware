@@ -23,15 +23,11 @@ The build preserves your settings. Upload recompiles first and requires a port f
 make upload PORT=/dev/ttyUSB0
 ----
 
-The default board is the Soldered Inkplate 10 (`Inkplate10V2`).
-For the original e-radionica Inkplate 10, append `BOARD=Inkplate10` to compile and upload commands.
+The build targets the Soldered Inkplate 10 (`Inkplate10V2`).
 
 `make refresh` downloads Arduino CLI again, refreshes the package indexes and
 installs the versions pinned in the Makefile. Change the pins there to upgrade.
 Tools, downloads, libraries and builds stay in the ignored `.toolchain/` directory.
-
-When upgrading, start from the new example and transfer your settings.
-Menu types and function declarations now live in `dashboard.h`. Remove their old definitions from your local config.
 
 == Refresh intervals
 
@@ -53,8 +49,8 @@ Set all three minimums to zero for a fixed schedule.
 Press the button to open the menu. Tap once to advance or double-tap to select.
 When moving several rows, leave at least 200 ms between releasing the button and pressing it again.
 You can keep tapping during a refresh. The next redraw jumps to the latest selection.
-A long press or 30 seconds of inactivity puts the device to sleep.
-The menu stays visible until the next wake. If the button is held at sleep time, only the timer wakes the device that cycle.
+After 30 seconds of inactivity, the device reloads the current dashboard and resumes scheduled rotation.
+If the button is held at sleep time, only the timer wakes the device that cycle.
 
 == Battery calibration
 
@@ -69,3 +65,4 @@ A rolling history overwrites the oldest samples once full.
 == Host tests
 
 Run `make test` with a C++11 compiler to check the example schedule, battery calibration and menu controls.
+Run `make test-loop` to build the sketch and simulate menu timeout, Resume Loop selection, timed wakes and dashboard wraparound.

@@ -3,13 +3,12 @@
 CLI_VERSION := 1.6.0
 CORE := Inkplate_Boards:esp32@8.1.0
 LIBRARIES := InkplateLibrary@11.2.3 ArduinoJson@6.21.5
-BOARD ?= Inkplate10V2
-FQBN := Inkplate_Boards:esp32:$(BOARD)
+FQBN := Inkplate_Boards:esp32:Inkplate10V2
 SKETCH := eink-dashboard-firmware
 CONFIG := $(SKETCH)/inkconfig.h
 TOOLS := $(CURDIR)/.toolchain
 CLI := $(TOOLS)/arduino-cli
-BUILD := $(TOOLS)/build/$(BOARD)
+BUILD := $(TOOLS)/build/Inkplate10V2
 OS := $(shell uname -s)
 ARCH := $(shell uname -m | sed 's/^x86_64$$/64bit/;s/^aarch64$$/ARM64/;s/^arm64$$/ARM64/')
 CLI_URL := https://downloads.arduino.cc/arduino-cli/arduino-cli_$(CLI_VERSION)_$(OS)_$(ARCH).tar.gz
@@ -63,3 +62,12 @@ test:
 	"$(TOOLS)/tests/battery"
 	$(CXX) -std=c++11 -I$(SKETCH) tests/menu_navigation.cpp -o "$(TOOLS)/tests/menu_navigation"
 	"$(TOOLS)/tests/menu_navigation"
+
+.PHONY: test-loop
+test-loop: compile
+	mkdir -p "$(TOOLS)/tests/loop"
+	cp $(addprefix $(SKETCH)/,battery.h dashboard.h menu_navigation.h menu_view.h inkconfig.cpp) "$(BUILD)/sketch/$(SKETCH).ino.cpp" "$(TOOLS)/tests/loop/"
+	cp $(CONFIG).example "$(TOOLS)/tests/loop/inkconfig.h"
+	$(CXX) -std=c++11 -DARDUINO_INKPLATE10V2 -Itests/device -I"$(TOOLS)/tests/loop" \
+		-I"$(ARDUINO_DIRECTORIES_USER)/libraries/ArduinoJson/src" tests/dashboard_loop.cpp -o "$(TOOLS)/tests/dashboard_loop"
+	"$(TOOLS)/tests/dashboard_loop"

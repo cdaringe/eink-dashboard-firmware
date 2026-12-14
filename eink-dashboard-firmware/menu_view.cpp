@@ -10,7 +10,7 @@ void MenuView::show()
 
   display_.setTextSize(text_size);
   display_.setCursor(text_x, guide_y);
-  display_.print("Tap to move   Double-tap to select   Hold 1s to sleep");
+  display_.print("Tap to move   Double-tap to select");
 
   for (int row = 0; row < count_; ++row) {
     display_.setCursor(text_x, first_row_y + row * row_height);

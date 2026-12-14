@@ -3,7 +3,7 @@
 
 class MenuNavigation {
 public:
-  enum class Action { Browse, Select, Sleep };
+  enum class Action { Browse, Select, ResumeLoop };
 
   MenuNavigation(int count, uint32_t now) : count_(count), last_activity_(now) {}
 
@@ -15,23 +15,25 @@ public:
       waiting_for_second_tap_ = false;
     }
 
-    if (pressed != pressed_ && now - last_activity_ >= debounce_ms) {
+    const uint32_t elapsed = now - last_activity_;
+    if (pressed != pressed_ && elapsed >= debounce_ms) {
       pressed_ = pressed;
       last_activity_ = now;
-      if (pressed) {
-        press_time_ = now;
-      } else {
-        return release(now);
-      }
+      if (!pressed) return release(elapsed);
     }
 
-    if (now - last_activity_ >= idle_ms) return Action::Sleep;
+    if (now - last_activity_ >= idle_ms) {
+      return Action::ResumeLoop;
+    }
     return Action::Browse;
   }
 
 private:
-  Action release(uint32_t now) {
-    if (now - press_time_ >= long_press_ms) return Action::Sleep;
+  Action release(uint32_t duration) {
+    if (duration >= tap_limit_ms) {
+      waiting_for_second_tap_ = false;
+      return Action::Browse;
+    }
     if (waiting_for_second_tap_) return Action::Select;
     waiting_for_second_tap_ = true;
     return Action::Browse;
@@ -39,13 +41,12 @@ private:
 
   static constexpr uint32_t debounce_ms = 30;
   static constexpr uint32_t double_tap_ms = 200;
-  static constexpr uint32_t long_press_ms = 1000;
+  static constexpr uint32_t tap_limit_ms = 1000;
   static constexpr uint32_t idle_ms = 30000;
 
   const int count_;
   int row_ = 0;
   uint32_t last_activity_;
-  uint32_t press_time_ = 0;
   bool pressed_ = false;
   bool waiting_for_second_tap_ = false;
 };

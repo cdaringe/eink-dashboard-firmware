@@ -2,8 +2,8 @@
 #include "dashboard.h"
 #include "battery.h"
 
-#if !defined(ARDUINO_INKPLATE10) && !defined(ARDUINO_INKPLATE10V2)
-#error "Wrong board selection for this example, please select e-radionica Inkplate10 or Soldered Inkplate10 in the boards menu."
+#ifndef ARDUINO_INKPLATE10V2
+#error "Select Soldered Inkplate 10 (Inkplate10V2)."
 #endif
 
 #include "HTTPClient.h"
@@ -84,9 +84,9 @@ void browse_menu()
       select_menu_item(menu.row());
       return;
     }
-    if (action == Action::Sleep) {
+    if (action == Action::ResumeLoop) {
       view.wait_until_idle();
-      deep_sleep();
+      resume_dashboard_loop();
       return;
     }
     view.follow(menu.row());
@@ -128,13 +128,18 @@ void show_dashboard(const char* dashboard_kind)
   deep_sleep();
 }
 
+void resume_dashboard_loop()
+{
+  show_dashboard(get_current_dashboard_kind());
+}
+
 void select_menu_item(int index)
 {
   const char* uri = menu_items[index].uri;
   if (strcmp(uri, "PLAY_NEXT") == 0) {
     uri = get_or_advance_dashboard_kind();
   } else if (uri[0] == '\0') {
-    uri = get_current_dashboard_kind();
+    return resume_dashboard_loop();
   }
   show_dashboard(uri);
 }

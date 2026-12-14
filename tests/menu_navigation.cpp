@@ -29,9 +29,28 @@ int main()
 
   MenuNavigation held(3, 0);
   held.poll(true, 100);
-  assert(held.poll(false, 1100) == Action::Sleep);
+  assert(held.poll(false, 1100) == Action::Browse);
+  assert(held.poll(false, 1400) == Action::Browse);
+  assert(held.row() == 0);
+
+  held.poll(true, 1500);
+  held.poll(false, 1550);
+  held.poll(true, 1650);
+  assert(held.poll(false, 3000) == Action::Browse);
+  assert(held.poll(false, 3300) == Action::Browse);
+  assert(held.row() == 0);
+
+  MenuNavigation inactive(3, 0);
+  inactive.poll(true, 500);
+  inactive.poll(false, 600);
+  assert(inactive.poll(false, 30599) == Action::Browse);
+  assert(inactive.poll(false, 30600) == Action::ResumeLoop);
+
+  MenuNavigation stuck(3, 0);
+  stuck.poll(true, 100);
+  assert(stuck.poll(true, 30100) == Action::ResumeLoop);
 
   MenuNavigation idle(3, UINT32_MAX - 100);
   assert(idle.poll(false, 29898) == Action::Browse);
-  assert(idle.poll(false, 29899) == Action::Sleep);
+  assert(idle.poll(false, 29899) == Action::ResumeLoop);
 }
