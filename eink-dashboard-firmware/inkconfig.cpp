@@ -1,5 +1,5 @@
-#include "Inkplate.h"
-#include "inkconfig.h"
+#include "dashboard.h"
+#include "battery.h"
 #include "HTTPClient.h"
 #include "ArduinoJson.h"
 #include "WiFi.h"
@@ -8,36 +8,16 @@ MenuItem* menu_items = nullptr;
 int menu_item_count = 0;
 RTC_DATA_ATTR int current_dashboard_index = 0;
 
-int get_estimated_remaining_battery_percentage(double voltage)
-{
-  // Define the minimum and maximum voltage levels
-  const double min_voltage = 3.72; // Observed empty at 60% on the old 3.0–4.2 V scale
-  const double max_voltage = 4.2; // Voltage at 100% battery
 
-  // Ensure the voltage is within the expected range
-  if (voltage < min_voltage)
-  {
-    return 0;
-  }
-  else if (voltage > max_voltage)
-  {
-    return 100;
-  }
-
-  // Round to the nearest whole percent.
-  return static_cast<int>((voltage - min_voltage) / (max_voltage - min_voltage) * 100 + 0.5);
-}
-
-void write_dashboard_uri_string(Inkplate &display, const char* dashboard_uri, char* uri512buff)
+void write_dashboard_uri_string(double voltage, const char* dashboard_uri, char* uri512buff)
 {
   bool is_pathname_mode = dashboard_uri[0] == '\0' || dashboard_uri[0] == '/';
 
-  double voltage = display.readBattery();
   int remaining_percent = get_estimated_remaining_battery_percentage(voltage);
 
   char search_params[128];
   snprintf(search_params, sizeof(search_params),
-    "?textoverlay=%.1fV,498,1175,16&batteryoverlay=%d,540,1172,x24",
+    "?textoverlay=%.2fV,488,1175,16&batteryoverlay=%d,540,1172,x24",
     voltage, remaining_percent);
 
   if (is_pathname_mode) {

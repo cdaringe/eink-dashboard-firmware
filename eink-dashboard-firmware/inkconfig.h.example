@@ -1,23 +1,18 @@
 #ifndef INKCONFIG_H
 #define INKCONFIG_H
 
-typedef struct {
-  const char* title;
-  const char* slug;
-} MenuItem;
-
 // FILL THESE IN...
 #define EINK_WIFI_SSID "YOUR_WIFI_SSID"
 #define EINK_WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
 #define EINK_FALLBACK_IMAGE "https://some.grayscale.image.site/foo.png"
 #define EINK_REFRESH_INTERVAL_S 10800LL // 3 hours
+// Minimum intervals while discharging. Set all three to 0 for a fixed schedule.
+#define EINK_BELOW_50_INTERVAL_S 21600LL // 6 hours
+#define EINK_BELOW_25_INTERVAL_S 43200LL // 12 hours
+#define EINK_BELOW_10_INTERVAL_S 86400LL // 24 hours
 #define LOG_LEVEL_DEBUG false
 
 #define DASHBOARD_ORIGIN "http://192.168.1.10:8000"
 #define DASHBOARD_BASE_URL DASHBOARD_ORIGIN "/dashboard"
-
-// Function declarations
-void write_dashboard_uri_string(Inkplate &display, const char* dashboard_kind, char *uri512buff);
-void draw_png_from_web(const char *uri, bool load_fallback_on_fail, int redirect_count = 0);
 
 #endif

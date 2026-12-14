@@ -3,10 +3,10 @@
 ## Performance Requirements
 
 ### Display Updates
-- **IMPORTANT**: `partialUpdate()` does NOT work on this Inkplate model
-- All display updates must use `display()` which takes ~2-3 seconds
-- This means button handling must be robust against display blocking
-- Menu updates will be inherently slow due to hardware limitations
+- Open the 1-bit menu with a full `display()` to establish the framebuffer baseline.
+- Use `partialUpdate()` for pointer changes. Let the driver handle periodic full refreshes.
+- Keep input responsive during both kinds of refresh.
+- See [Soldered’s Inkplate 10 partial update guide](https://docs.soldered.com/inkplate/10/basics/partial-update/).
 
 ### WiFi Optimization
 - **CRITICAL**: WiFi connection is slow (~3-5 seconds)
@@ -24,7 +24,7 @@
 
 ### Menu System
 - Show all options with moving pointer (not single-item display)
-- Pointer column width: ~40px for efficient partial updates
+- Erase only the previous pointer glyph before drawing its replacement.
 - Menu selection wraps around (0 → max → 0)
 
 ### Power Management

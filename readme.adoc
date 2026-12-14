@@ -1,17 +1,71 @@
-= eink-dashboard-firmwarm
+= E-Ink Dashboard Firmware
 
-Soldered firmware for the e-ink dashboard project.
+Arduino firmware for the Inkplate 10 and https://github.com/cdaringe/eink-dashboard[eink-dashboard].
 
-This arduino firmware plays nicely with https://github.com/cdaringe/eink-dashboard[cdaringe/eink-dashboard].
+== Build and upload
 
-WARNING: Great fun ahead!
+Run these commands from the repository root with GNU Make, curl, tar and Python 3 installed.
 
-== Instructions
+[source,bash]
+----
+make toolchain
+make compile
+make ports
+----
 
-. Clone this repo
-. `cp eink-dashboard-firmware/inkconfig.h.example eink-dashboard-firmware/inkconfig.h`
-. Edit `eink-dashboard-firmware/inkconfig.h` with your wifi credentials
-. Edit `eink-dashboard-firmware/inkconfig.cpp` and implement `write_dashboard_uri_string`! Use the example as reference.
-. Updating the the main `.ino` file with:
-.. your URI for the webhost and params
-.. the fallback images array
+`make compile` installs the toolchain automatically on first use and creates
+`eink-dashboard-firmware/inkconfig.h` from the example if missing.
+Edit that file to set your WiFi credentials, dashboard origin and fallback image URL.
+The build preserves your settings. Upload recompiles first and requires a port from `make ports`.
+
+[source,bash]
+----
+make upload PORT=/dev/ttyUSB0
+----
+
+The default board is the Soldered Inkplate 10 (`Inkplate10V2`).
+For the original e-radionica Inkplate 10, append `BOARD=Inkplate10` to compile and upload commands.
+
+`make refresh` downloads Arduino CLI again, refreshes the package indexes and
+installs the versions pinned in the Makefile. Change the pins there to upgrade.
+Tools, downloads, libraries and builds stay in the ignored `.toolchain/` directory.
+
+When upgrading, start from the new example and transfer your settings.
+Menu types and function declarations now live in `dashboard.h`. Remove their old definitions from your local config.
+
+== Refresh intervals
+
+`EINK_REFRESH_INTERVAL_S` is the normal sleep interval in seconds.
+Each low-battery setting specifies a minimum interval. The longest applicable interval wins.
+Set all three minimums to zero for a fixed schedule.
+
+[cols="1,2,1",options="header"]
+|===
+|Battery |Setting |Default
+|50–100% |EINK_REFRESH_INTERVAL_S |3 hours
+|25–49% |EINK_BELOW_50_INTERVAL_S |6 hours
+|10–24% |EINK_BELOW_25_INTERVAL_S |12 hours
+|0–9% |EINK_BELOW_10_INTERVAL_S |24 hours
+|===
+
+== Menu
+
+Press the button to open the menu. Tap once to advance or double-tap to select.
+When moving several rows, leave at least 200 ms between releasing the button and pressing it again.
+You can keep tapping during a refresh. The next redraw jumps to the latest selection.
+A long press or 30 seconds of inactivity puts the device to sleep.
+The menu stays visible until the next wake. If the button is held at sleep time, only the timer wakes the device that cycle.
+
+== Battery calibration
+
+The estimate scales linearly from 3.72 V (empty) to 4.20 V (full).
+The device stores the last 256 readings in flash, one per wake.
+To capture a discharge cycle, start fully charged and run on battery.
+After reconnecting power, open the serial monitor at 115200 baud and reset the board.
+After the network attempt, the firmware prints CSV with the sample number, seconds, millivolts and estimated percentage.
+Seconds advance across deep sleep and restart after power loss. Exclude the new powered reading when analyzing the discharge.
+A rolling history overwrites the oldest samples once full.
+
+== Host tests
+
+Run `make test` with a C++11 compiler to check the example schedule, battery calibration and menu controls.
